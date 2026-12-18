@@ -1,0 +1,23 @@
+
+> pinjam-ukm@1.0.0 test
+> node --test
+
+✔ Login gagal, sesi kosong dan hak admin (245.2644ms)
+✔ CRUD barang, nama duplikat dan stok negatif (122.8504ms)
+✔ Validasi tanggal, kuantitas dan stok nol (78.1961ms)
+✔ Pemilik dan status ditentukan server, riwayat bersifat privat (93.2482ms)
+✔ Perubahan milik sendiri tidak menghitung pesanan dua kali dan dapat dibatalkan (77.502ms)
+✔ Batas akhir inklusif, stok terlindungi dan penolakan melepas slot (92.2495ms)
+✔ Puncak harian untuk dua jadwal terpisah (46.413ms)
+✔ Persetujuan, penguncian riwayat dan pengembalian (93.9318ms)
+✔ Pengajuan bersamaan tidak melampaui kapasitas (16.4655ms)
+✔ ID pengajuan yang dibatalkan tidak menunjuk pemohon baru (75.9163ms)
+✔ Logout membatalkan sesi di server (32.3306ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1359.3766
