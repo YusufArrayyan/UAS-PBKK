@@ -1,0 +1,69 @@
+# Sistem Peminjaman Barang UKM
+
+Backend Anggota 1 untuk satu UKM. Express 5, Node.js 24.15+ dan SQLite bawaan Node. Diuji pada Node 24.18 di Windows. UI dikerjakan terpisah oleh Anggota 2.
+
+## Menjalankan secara lokal
+
+Dari folder yang memuat package.json, jalankan perintah berikut.
+
+```powershell
+npm ci
+npm run migrate
+npm run seed
+npm test
+npm start
+```
+
+Buka http://127.0.0.1:3000/ untuk memeriksa respons JSON. Hentikan dengan Ctrl+C. Variabel PORT dapat disetel sebelum menjalankan server. Migrasi yang sudah tercatat dilewati saat startup. Seeder menambah akun dan nama barang contoh yang belum ada.
+
+Akun admin memakai `admin@ukm.test`. Anggota memakai `andi@ukm.test` dan `sari@ukm.test`. Kata sandi demo acak dibuat saat seed pertama. Lihat hanya di komputer lokal dengan `Get-Content .\data\demo.json`. Jangan kirim folder data, cookie sesi atau berkas .env. Setiap rekan menjalankan seed sendiri.
+
+## Demo API di PowerShell
+
+Buka terminal kedua di folder proyek setelah server aktif. Contoh ini membuat satu pinjaman nyata di database lokal dan langsung mencatat pengembaliannya. Gunakan pada data awal dengan stok tersedia.
+
+```powershell
+$api = 'http://127.0.0.1:3000/api'
+$akun = Get-Content ./data/demo.json -Raw | ConvertFrom-Json
+$anggota = @{email='andi@ukm.test'; password=$akun.'andi@ukm.test'} | ConvertTo-Json
+$admin = @{email='admin@ukm.test'; password=$akun.'admin@ukm.test'} | ConvertTo-Json
+Invoke-RestMethod "$api/login" -Method Post -ContentType application/json -Body $anggota -SessionVariable peminjam
+Invoke-RestMethod "$api/login" -Method Post -ContentType application/json -Body $admin -SessionVariable pengurus
+$barang = Invoke-RestMethod "$api/items" -WebSession $peminjam
+$id = ($barang | Where-Object name -eq Proyektor).id
+$hari = [DateTime]::UtcNow.AddHours(7).ToString('yyyy-MM-dd')
+$form = @{item_id=$id; quantity=1; start_date=$hari; end_date=$hari} | ConvertTo-Json
+$pinjam = Invoke-RestMethod "$api/loans" -Method Post -ContentType application/json -Body $form -WebSession $peminjam
+$pinjam
+foreach ($status in 'approved','returned') {
+  $body = @{status=$status} | ConvertTo-Json
+  Invoke-RestMethod "$api/loans/$($pinjam.id)/status" -Method Patch -ContentType application/json -Body $body -WebSession $pengurus
+}
+```
+
+## Kontrak untuk frontend
+
+Gunakan URL relatif dengan awalan /api dan Content-Type application/json. Gunakan proxy dev server untuk /api dengan Host asli dipertahankan agar Origin cocok. Browser mengirim cookie sid secara otomatis pada origin yang sama. Sesi berakhir setelah 8 jam. Simpan halaman admin di rute yang dilindungi middleware admin. Jangan menaruh HTML privat di folder statis publik.
+
+| Metode dan jalur setelah /api | Akses | Isi dan hasil |
+|---|---|---|
+| POST /login | Publik | email, password → id, name, email, role dan cookie |
+| GET /me · POST /logout | Login | Profil aktif · hapus sesi |
+| GET /admin | Admin | Jumlah pending dan approved. /admin juga dilindungi |
+| GET /items | Login | Array barang dengan id, name, stock |
+| GET /items/:id | Login | Detail. Tambahkan ?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD untuk available |
+| POST /items · PUT /items/:id | Admin | name dan stock, bilangan bulat 0–100000 |
+| DELETE /items/:id | Admin | Hanya barang tanpa riwayat |
+| GET /loans · GET /loans/:id | Login | Anggota melihat milik sendiri, admin melihat semua. Termasuk borrower dan item_name |
+| POST /loans · PUT /loans/:id | Anggota | item_id, quantity, start_date, end_date. PUT hanya milik sendiri yang pending |
+| DELETE /loans/:id | Anggota | Batalkan pengajuan sendiri yang pending |
+| PATCH /loans/:id/status | Admin | status bernilai approved, rejected atau returned |
+
+POST pembuatan memberi 201, hapus dan logout memberi 204, sukses lainnya 200. Kesalahan berbentuk `{"error":"pesan"}`. Gunakan 400 untuk format salah, 401 untuk login, 403 untuk hak akses, 404 untuk data tidak ditemukan atau milik orang lain, 409 untuk konflik, 422 untuk input tidak valid, dan 429 untuk pembatasan login.
+
+## Bukti dan rancangan
+
+- [Kebutuhan, arsitektur, ERD dan keputusan bisnis](docs/desain.md)
+- [Logbook dan draf refleksi](docs/individu.md)
+- [Hasil tes](docs/hasil-uji.txt) dari [tes HTTP](test/api.test.js) dengan database sementara. Tes tidak mengubah data demo.
+- Riwayat lokal dapat dilihat lewat `git log --oneline`. Gunakan repositori bersama yang disepakati kelompok untuk berbagi riwayat. ZIP sumber tidak memuat folder .git.
