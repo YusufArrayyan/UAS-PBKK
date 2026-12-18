@@ -5,6 +5,7 @@ data/
 *.db*
 *.log
 *.pdf
+!docs/*.pdf
 *.zip
 
 .vercel

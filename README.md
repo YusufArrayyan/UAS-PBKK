@@ -1,6 +1,23 @@
 # Sistem Peminjaman Barang UKM
 
-Backend Anggota 1 untuk satu UKM. Express 5, Node.js 24.15+ dan SQLite bawaan Node. Diuji pada Node 24.18 di Windows. Antarmuka web tersedia di public/.
+**Muhammad Yusuf Arrayyan · G1A024009**<br>
+Anggota 1 · Backend dan Data · Pemrograman Berbasis Kerangka Kerja · Informatika Universitas Bengkulu
+
+[Buka aplikasi](https://pinjam-ukm-unib-ya.vercel.app/) · [Unduh berkas Anggota 1](docs/Muhammad%20Yusuf%20Arrayyan%20G1A024009.pdf) · [Panduan demo](docs/Panduan%20Demo.md)
+
+Anggota memilih barang dan tanggal. Sistem memeriksa stok sebelum pengurus menyetujui permintaan. Pengurus kemudian mencatat pengembalian.
+
+| Tahap | Hasil dan bukti |
+|---|---|
+| 1 · Kebutuhan dan proposal | [Kebutuhan, pilihan framework dan perbandingan dua desain](docs/Rancangan%20Sistem.md) |
+| 2 · Arsitektur dan data | [Diagram dan ERD](docs/Rancangan%20Sistem.md#diagram-arsitektur), [migrasi](migrations), [seeder](src/setup.js) |
+| 3 · Implementasi | [Login dan peran](src/auth.js), [CRUD](src/app.js), [aturan stok](src/rules.js), [antarmuka](public) |
+| 4 · Pengujian | [14 tes lulus](docs/Hasil%20Pengujian.txt) · [Kode tes](test/api.test.js) |
+| 5 · Bukti individu | [Logbook, refleksi dan penilaian sejawat](docs/Logbook%20dan%20Refleksi.md) |
+
+Penilaian sejawat, hasil uji pengguna dan revisi berdasarkan umpan balik menunggu data dari kelompok.
+
+**Lingkungan aplikasi** · Express 5, Node.js 24.15+ dan SQLite bawaan Node. Diuji pada Node 24.18 di Windows. Antarmuka web tersedia di public/.
 
 ## Menjalankan secara lokal
 
@@ -47,6 +64,7 @@ Gunakan URL relatif dengan awalan /api dan Content-Type application/json. Gunaka
 
 | Metode dan jalur setelah /api | Akses | Isi dan hasil |
 |---|---|---|
+| GET /catalog | Publik | Nama, stok total, ID dan unit tersedia hari ini |
 | POST /login | Publik | email, password → id, name, email, role dan cookie |
 | GET /me · POST /logout | Login | Profil aktif · hapus sesi |
 | GET /admin | Admin | Jumlah pending dan approved. /admin juga dilindungi |
@@ -61,16 +79,8 @@ Gunakan URL relatif dengan awalan /api dan Content-Type application/json. Gunaka
 
 POST pembuatan memberi 201, hapus dan logout memberi 204, sukses lainnya 200. Kesalahan berbentuk `{"error":"pesan"}`. Gunakan 400 untuk format salah, 401 untuk login, 403 untuk hak akses, 404 untuk data tidak ditemukan atau milik orang lain, 409 untuk konflik, 422 untuk input tidak valid, dan 429 untuk pembatasan login.
 
-## Bukti dan rancangan
-
-- [Kebutuhan, arsitektur, ERD dan keputusan bisnis](docs/desain.md)
-- [Logbook dan draf refleksi](docs/individu.md)
-- [Hasil tes](docs/hasil-uji.txt) dari [tes HTTP](test/api.test.js) dengan database sementara. Tes tidak mengubah data demo.
-- Riwayat lokal dapat dilihat lewat `git log --oneline`. Gunakan repositori bersama yang disepakati kelompok untuk berbagi riwayat. ZIP sumber tidak memuat folder .git.
-
 ## Demo online
 
 https://pinjam-ukm-unib-ya.vercel.app menyediakan katalog, login anggota, dan dashboard pengurus. GET /api/catalog terbuka untuk melihat stok hari ini. Untuk demo PowerShell di atas, ganti URL dasar menjadi https://pinjam-ukm-unib-ya.vercel.app/api dan gunakan data/hosting.json pada komputer pemilik. Kredensial hosting terpisah dari akun lokal.
 
 Vercel Hobby menjalankan api/index.js di Singapura. Setiap permintaan API membaca salinan SQLite privat dari Vercel Blob dan perubahan disimpan dengan pemeriksaan versi. Jika dua penulisan bertabrakan, muat ulang data sebelum mencoba lagi. Arsitektur ini untuk demo kecil dengan data sintetis. Batas penggunaan paket gratis berlaku. Jangan menjalankan scripts/init-host.js pada penyimpanan yang sudah diisi.
-

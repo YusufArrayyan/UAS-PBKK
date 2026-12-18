@@ -1,8 +1,10 @@
 # Rancangan backend dan bahan proposal Anggota 1
 
+**Muhammad Yusuf Arrayyan · G1A024009**
+
 ## Masukan Lampiran A, baris 3 dan 4
 
-Anggota perlu masuk, mencari barang di katalog, memeriksa sisa stok pada tanggal tertentu, mengajukan jumlah unit, memperbaiki atau membatalkan permintaan tertunda, serta melihat riwayat sendiri. Pengurus perlu mengelola barang, memeriksa semua permintaan, menyetujui atau menolak, lalu mencatat pengembalian. Server harus mencegah anggota mengakses fungsi pengurus dan menolak pemesanan melebihi stok.
+Pengunjung dapat mencari barang di katalog. Anggota masuk untuk memeriksa sisa stok pada tanggal tertentu, mengajukan jumlah unit, memperbaiki atau membatalkan permintaan tertunda, serta melihat riwayat sendiri. Pengurus perlu mengelola barang, memeriksa semua permintaan, menyetujui atau menolak, lalu mencatat pengembalian. Server harus mencegah anggota mengakses fungsi pengurus dan menolak pemesanan melebihi stok.
 
 | Pilihan | Cara kerja | Kelebihan | Risiko |
 |---|---|---|---|
@@ -11,7 +13,7 @@ Anggota perlu masuk, mencari barang di katalog, memeriksa sisa stok pada tanggal
 
 **Pilihan awal B.** Jika dua anggota meminta masing-masing dua proyektor pada hari yang sama dan stok hanya dua, satu pengajuan masuk antrean. Pemohon kedua langsung dapat memilih tanggal lain. Kelompok perlu mengonfirmasi kebijakan penahanan stok dengan pengurus saat wawancara.
 
-Express dipilih karena routing dan middleware dapat memisahkan autentikasi dari aturan peminjaman, serta tim dapat memakai JavaScript di kedua sisi. SQLite cukup untuk demo satu UKM tanpa layanan database tambahan. Pada pembagian MVC, model dan aturan data berada di migrasi, db.js dan rules.js, controller HTTP berada di app.js dan auth.js, sedangkan view menjadi bagian frontend Anggota 2. Controller mengembalikan JSON.
+Express dipilih karena routing dan middleware dapat memisahkan autentikasi dari aturan peminjaman, serta tim dapat memakai JavaScript di kedua sisi. SQLite cukup untuk demo satu UKM tanpa layanan database tambahan. Pada pembagian MVC, model dan aturan data berada di migrasi, db.js dan rules.js, controller HTTP berada di app.js dan auth.js, sedangkan view berada di direktori public. Controller mengembalikan JSON.
 
 ## Diagram arsitektur
 
@@ -19,7 +21,8 @@ Express dipilih karena routing dan middleware dapat memisahkan autentikasi dari 
 flowchart LR
     U[Anggota atau pengurus] --> V[Antarmuka web]
     V -->|HTTP JSON dan cookie| A[Express]
-    A --> M[Middleware sesi dan peran]
+    A -->|Katalog publik| R
+    A -->|Akses privat| M[Middleware sesi dan peran]
     M --> C[Controller barang dan pinjaman]
     C --> R[Validasi dan hitung stok]
     R --> D[(SQLite)]
@@ -75,7 +78,7 @@ Satu pengajuan berisi satu jenis barang dengan satu atau lebih unit. handled_by 
 2. Pengajuan pending dan approved menahan unit pada kedua tanggal batas. Ketika mengedit atau menyetujui, server mengecualikan pengajuan yang diperiksa. Transaksi BEGIN IMMEDIATE mencakup pemeriksaan dan penulisan untuk menghindari perebutan unit terakhir.
 3. Misalnya satu proyektor dipinjam Senin dan satu lagi Rabu. Dari dua unit, satu tetap tersedia untuk permintaan Senin–Rabu. Algoritma mengurutkan kejadian mulai dan akhir, kemudian mencari jumlah maksimum yang digunakan bersamaan. Biayanya O(n log n) untuk n jadwal terkait.
 4. Admin dapat mengubah pending menjadi approved atau rejected. Pengembalian hanya berlaku untuk approved sejak tanggal mulai. Rejected dan returned melepas reservasi. Pengurangan stok tidak boleh melanggar jadwal yang masih berlaku.
-5. Batas rancangan saat ini adalah ketersediaan berdasarkan jadwal. Barang yang terlambat kembali tidak otomatis memperpanjang reservasi. Pengurus perlu memeriksa kondisi fisik sebelum menyerahkan barang. Anggota 3 dapat memakai status approved dan end_date sebelum hari ini untuk indikator terlambat.
+5. Batas rancangan saat ini adalah ketersediaan berdasarkan jadwal. Barang yang terlambat kembali tidak otomatis memperpanjang reservasi. Pengurus perlu memeriksa kondisi fisik sebelum menyerahkan barang. Antarmuka menandai pinjaman approved yang melewati tanggal akhir sebagai terlambat.
 
 ## Bahan tanya jawab
 
