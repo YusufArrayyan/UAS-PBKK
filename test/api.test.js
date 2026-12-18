@@ -136,6 +136,43 @@ test('ID pengajuan yang dibatalkan tidak menunjuk pemohon baru', async () => {
   assert.equal((await call(sari,'GET',loans+'/'+next.id,200)).status,'pending');
 });
 
+test('Katalog publik hanya menampilkan barang dan sisa stok hari ini', async () => {
+  await apply(request(1,0,0));
+  const catalog = await call('','GET','/api/catalog',200);
+  assert.deepEqual(catalog.find(item => item.id === 1), {
+    id:1, name:'Proyektor', stock:2, available:1
+  });
+  await call('','GET',loans,401);
+});
+
+test('Pengembalian sebelum tanggal mulai ditolak', async () => {
+  await apply(request(1,1,2));
+  await decide('approved');
+  await decide('returned',409);
+  assert.equal((await call(andi,'GET',loans+'/1',200)).status,'approved');
+});
+
+test('Migrasi lama tetap dikenali setelah berkas diganti nama', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ukm-'));
+  const file = path.join(dir,'uji.sqlite');
+  let sample = open(file);
+  try {
+    sample.exec(`UPDATE migrations SET name='001_initial.sql' WHERE name LIKE '001%';
+      UPDATE migrations SET name='002_stable_ids.sql' WHERE name LIKE '002%';
+      INSERT INTO items(name,stock) VALUES ('Papan',1)`);
+    sample.close();
+    sample = open(file);
+    assert.equal(sample.prepare('SELECT COUNT(*) AS n FROM migrations').get().n,2);
+    assert.equal(sample.prepare('SELECT stock FROM items WHERE name=?').get('Papan').stock,1);
+  } finally {
+    if (sample.isOpen) sample.close();
+    fs.unlinkSync(file);
+    fs.rmdirSync(dir);
+  }
+});
+
 test('Logout membatalkan sesi di server', async () => {
   await call(sari,'POST','/api/logout',204);
   await call(sari,'GET','/api/me',401);
