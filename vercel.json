@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "regions": ["sin1"],
+  "functions": {"api/index.js": {"includeFiles": "migrations/*.sql"}},
+  "rewrites": [{"source": "/(.*)", "destination": "/api/index"}]
+}

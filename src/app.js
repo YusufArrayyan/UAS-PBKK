@@ -5,6 +5,7 @@ const { check, id, number, today, day, peak, itemById, validateLoan } = require(
 
 function createApp(db) {
   const app = express();
+  if (process.env.VERCEL === '1') app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((req,res,next) => {
     res.set('Cache-Control','no-store');

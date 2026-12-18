@@ -1,0 +1,11 @@
+data/
+.env*
+docs/
+test/
+*.zip
+*.pdf
+*.sqlite*
+*.db*
+*.log
+README.md
+scripts/

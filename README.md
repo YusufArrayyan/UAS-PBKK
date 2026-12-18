@@ -67,3 +67,9 @@ POST pembuatan memberi 201, hapus dan logout memberi 204, sukses lainnya 200. Ke
 - [Logbook dan draf refleksi](docs/individu.md)
 - [Hasil tes](docs/hasil-uji.txt) dari [tes HTTP](test/api.test.js) dengan database sementara. Tes tidak mengubah data demo.
 - Riwayat lokal dapat dilihat lewat `git log --oneline`. Gunakan repositori bersama yang disepakati kelompok untuk berbagi riwayat. ZIP sumber tidak memuat folder .git.
+
+## Demo online
+
+https://pinjam-ukm-unib-ya.vercel.app menyediakan API JSON. Untuk demo PowerShell di atas, ganti URL dasar menjadi https://pinjam-ukm-unib-ya.vercel.app/api dan gunakan data/hosting.json pada komputer pemilik. Kredensial hosting terpisah dari akun lokal.
+
+Vercel Hobby menjalankan api/index.js di Singapura. Setiap permintaan membaca salinan SQLite privat dari Vercel Blob dan perubahan disimpan dengan pemeriksaan versi. Jika dua penulisan bertabrakan, muat ulang data sebelum mencoba lagi. Arsitektur ini untuk demo kecil dengan data sintetis. Batas penggunaan paket gratis berlaku. Jangan menjalankan scripts/init-host.js pada penyimpanan yang sudah diisi.

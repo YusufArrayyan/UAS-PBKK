@@ -6,9 +6,9 @@ const digest = token => createHash('sha256').update(token).digest('hex');
 const cookie = { httpOnly: true, sameSite: 'strict', path: '/' };
 const ttl = 8 * 3600000;
 
+const dummy = hash(randomBytes(24));
+const failures = new Map();
 function auth(app, db) {
-  const dummy = hash(randomBytes(24));
-  const failures = new Map();
   app.post('/api/login', (req, res) => {
     const { email, password } = req.body || {};
     check(typeof email === 'string' && email.trim() && typeof password === 'string' &&
@@ -25,7 +25,7 @@ function auth(app, db) {
     const token = randomBytes(32).toString('hex');
     db.prepare('DELETE FROM sessions WHERE expires_at<=? OR digest=?').run(now, req.sessionKey);
     db.prepare('INSERT INTO sessions VALUES (?,?,?)').run(digest(token), user.id, now + ttl);
-    res.cookie('sid', token, { ...cookie, maxAge: ttl });
+    res.cookie('sid', token, { ...cookie, secure: req.secure, maxAge: ttl });
     delete user.password_hash;
     res.json(user);
   });
