@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 220">
+<defs>
+<pattern id="windows" width="23" height="35" patternUnits="userSpaceOnUse"><path fill="#183584" d="M4 3h14v23H4z"/><path stroke="#5478de" stroke-width="2" d="M11 3v23M4 12h14"/></pattern>
+<g id="wing"><path fill="#c3ddff" d="M0 105h140v105H0z"/><path fill="url(#windows)" d="M0 105h140v105H0z"/><path fill="#fff5d8" d="M-7 98h156v10H-7zM-3 134h146v6H-3zM-3 169h146v6H-3z"/><path fill="#0a236a" d="M-14 98 14 76h109l29 22z"/></g>
+<g id="tree"><path fill="#679aff" d="M0 0C-42-3-20-82-3-82S33-2 0 0"/><path stroke="#153582" stroke-width="3" fill="none" d="M0 15v-75M0-18l-12-16M0-35l9-10"/></g>
+</defs>
+<circle cx="350" cy="123" r="107" fill="#3660da"/><circle cx="414" cy="65" r="41" fill="#ffcf59"/>
+<path d="M40 220Q123 122 207 149T373 128T540 92V220" fill="#2954d0"/>
+<path fill="#88adfc" d="M79 81q6-12 24-11c7-23 44-24 51-3q24-4 30 14zM440 61q7-15 21-10c7-21 37-21 42-3q21-2 27 13z"/>
+<path d="M207 46q7-5 12 1 6-9 14-7m-60-8q6-4 10 1 4-7 12-6m284 56q6-4 10 1 4-7 12-6" stroke="white" fill="none" stroke-width="2"/>
+<use href="#wing" x="138" y="10"/><use href="#wing" x="338" y="10"/>
+<path stroke="white" stroke-width="2" d="M305 65V9"/><path fill="#ff6756" d="M306 10h32v11h-32z"/><path fill="white" d="M306 21h32v11h-32z"/>
+<path fill="#113074" d="M230 95h150v118H230z"/><path fill="#ffebbb" d="M228 102h154v10H228zM240 110h14v95h-14zM271 110h14v95h-14zM325 110h14v95h-14zM356 110h14v95h-14z"/>
+<path fill="#fff6e4" d="M214 101 305 47l91 54z"/><path fill="#355ad0" d="M240 94 305 57l65 37z"/><circle cx="305" cy="80" r="11" fill="#ffda73"/><path d="M305 73v8l5 3" stroke="#173880" stroke-width="2" fill="none"/>
+<path fill="#b5cfff" d="M229 200h152v7H229zM220 209h170v6H220z"/>
+<use href="#tree" x="122" y="202"/><use href="#tree" x="492" y="195"/>
+<path fill="#0e2876" d="M0 220q38-31 72-26 2-35 41-14 35-28 58 11 28-18 45 16l35 13h105q18-37 50-20 25-38 51-14 10-36 45-21 10-19 38-20v75z"/>
+<path fill="#4983ee" d="M57 220q12-29 44-14 7-27 40-12 32-10 47 26zm354 0q20-33 46-16 13-29 42-15 13-21 41-15v46z"/>
+</svg>

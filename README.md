@@ -1,6 +1,6 @@
 # Sistem Peminjaman Barang UKM
 
-Backend Anggota 1 untuk satu UKM. Express 5, Node.js 24.15+ dan SQLite bawaan Node. Diuji pada Node 24.18 di Windows. UI dikerjakan terpisah oleh Anggota 2.
+Backend Anggota 1 untuk satu UKM. Express 5, Node.js 24.15+ dan SQLite bawaan Node. Diuji pada Node 24.18 di Windows. Antarmuka web tersedia di public/.
 
 ## Menjalankan secara lokal
 
@@ -14,7 +14,7 @@ npm test
 npm start
 ```
 
-Buka http://127.0.0.1:3000/ untuk memeriksa respons JSON. Hentikan dengan Ctrl+C. Variabel PORT dapat disetel sebelum menjalankan server. Migrasi yang sudah tercatat dilewati saat startup. Seeder menambah akun dan nama barang contoh yang belum ada.
+Buka http://127.0.0.1:3000/ untuk membuka katalog. Hentikan dengan Ctrl+C. Variabel PORT dapat disetel sebelum menjalankan server. Migrasi yang sudah tercatat dilewati saat startup. Seeder menambah akun dan nama barang contoh yang belum ada.
 
 Akun admin memakai `admin@ukm.test`. Anggota memakai `andi@ukm.test` dan `sari@ukm.test`. Kata sandi demo acak dibuat saat seed pertama. Lihat hanya di komputer lokal dengan `Get-Content .\data\demo.json`. Jangan kirim folder data, cookie sesi atau berkas .env. Setiap rekan menjalankan seed sendiri.
 
@@ -70,6 +70,7 @@ POST pembuatan memberi 201, hapus dan logout memberi 204, sukses lainnya 200. Ke
 
 ## Demo online
 
-https://pinjam-ukm-unib-ya.vercel.app menyediakan API JSON. Untuk demo PowerShell di atas, ganti URL dasar menjadi https://pinjam-ukm-unib-ya.vercel.app/api dan gunakan data/hosting.json pada komputer pemilik. Kredensial hosting terpisah dari akun lokal.
+https://pinjam-ukm-unib-ya.vercel.app menyediakan katalog, login anggota, dan dashboard pengurus. GET /api/catalog terbuka untuk melihat stok hari ini. Untuk demo PowerShell di atas, ganti URL dasar menjadi https://pinjam-ukm-unib-ya.vercel.app/api dan gunakan data/hosting.json pada komputer pemilik. Kredensial hosting terpisah dari akun lokal.
 
-Vercel Hobby menjalankan api/index.js di Singapura. Setiap permintaan membaca salinan SQLite privat dari Vercel Blob dan perubahan disimpan dengan pemeriksaan versi. Jika dua penulisan bertabrakan, muat ulang data sebelum mencoba lagi. Arsitektur ini untuk demo kecil dengan data sintetis. Batas penggunaan paket gratis berlaku. Jangan menjalankan scripts/init-host.js pada penyimpanan yang sudah diisi.
+Vercel Hobby menjalankan api/index.js di Singapura. Setiap permintaan API membaca salinan SQLite privat dari Vercel Blob dan perubahan disimpan dengan pemeriksaan versi. Jika dua penulisan bertabrakan, muat ulang data sebelum mencoba lagi. Arsitektur ini untuk demo kecil dengan data sintetis. Batas penggunaan paket gratis berlaku. Jangan menjalankan scripts/init-host.js pada penyimpanan yang sudah diisi.
+

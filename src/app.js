@@ -16,7 +16,9 @@ function createApp(db) {
     next();
   });
   app.use(express.json({ limit: '16kb' }), sessionKey);
-  app.get('/', (req,res) => res.json({ service: 'Peminjaman Barang UKM', login: 'POST /api/login' }));
+  app.use(express.static(require('node:path').join(__dirname, '../public')));
+  app.get('/api/catalog', (req,res) => res.json(db.prepare('SELECT id,name,stock FROM items ORDER BY stock=0,id').all()
+    .map(item => ({...item, available:item.stock-peak(db,item.id,today(),today())}))));
   auth(app, db);
   app.get(['/admin','/api/admin'], (req,res) => res.json({
     pending: db.prepare("SELECT COUNT(*) AS n FROM loans WHERE status='pending'").get().n,
