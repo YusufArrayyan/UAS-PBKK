@@ -1,0 +1,22 @@
+{
+  "name": "pinjam-ukm",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/server.js",
+    "migrate": "node src/setup.js",
+    "seed": "node src/setup.js seed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "private": true
+}
