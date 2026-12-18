@@ -3,7 +3,7 @@
 **Muhammad Yusuf Arrayyan · G1A024009**<br>
 Anggota 1 · Backend dan Data · Pemrograman Berbasis Kerangka Kerja · Informatika Universitas Bengkulu
 
-[Buka aplikasi](https://pinjam-ukm-unib-ya.vercel.app/) · [Unduh berkas Anggota 1](docs/Muhammad%20Yusuf%20Arrayyan%20G1A024009.pdf) · [Panduan demo](docs/Panduan%20Demo.md)
+[Buka aplikasi](https://pinjam-ukm-unib-ya.vercel.app/) · [Laporan Word](docs/Muhammad%20Yusuf%20Arrayyan%20G1A024009.docx) · [Laporan PDF](docs/Muhammad%20Yusuf%20Arrayyan%20G1A024009.pdf) · [Panduan demo](docs/Panduan%20Demo.md)
 
 Anggota memilih barang dan tanggal. Sistem memeriksa stok sebelum pengurus menyetujui permintaan. Pengurus kemudian mencatat pengembalian.
 
