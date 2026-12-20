@@ -1,0 +1,2 @@
+ALTER TABLE items ADD COLUMN rental_fee INTEGER NOT NULL DEFAULT 0 CHECK(rental_fee >= 0);
+ALTER TABLE loans ADD COLUMN total_fee INTEGER NOT NULL DEFAULT 0 CHECK(total_fee >= 0);

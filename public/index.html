@@ -2,21 +2,26 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PinjamUKM · Universitas Bengkulu</title>
+<title>UKM Robloxian</title>
+<meta name="theme-color" content="#17594c">
 <link rel="stylesheet" href="/style.css">
 <script src="/art.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#content">Lewati ke daftar barang</a>
+<div class="campus-strip">Layanan peminjaman barang UKM <span>Universitas Bengkulu</span></div>
 <header><div class="wrap top">
-<a class="logo" href="#katalog"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#244ce1"/><path d="m7 12 11-6 11 6v12l-11 6-11-6zm0 0 11 6 11-6m-11 6v12M12 9l11 6v5" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>Pinjam<span>UKM</span></a>
-<nav></nav><div id="account"></div></div></header>
+<a class="logo" href="#katalog"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#244ce1"/><path d="m7 12 11-6 11 6v12l-11 6-11-6zm0 0 11 6 11-6m-11 6v12M12 9l11 6v5" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"/></svg>UKM Robloxian</a>
+<nav aria-label="Navigasi utama"></nav><div id="account"></div></div></header>
 <main class="wrap">
-<section id="hero"><small>UNIVERSITAS BENGKULU</small><h1>Perlengkapan UKM</h1><p>Temukan dan pinjam barang untuk kegiatan kampusmu.</p></section>
+<section id="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="eyebrow">UKM ROBLOXIAN</span><h1 id="hero-title">Mau meminjam barang UKM?</h1><p>Pilih barang dan tanggal peminjaman. Pengajuan bisa dilakukan tanpa akun.</p><a class="button hero-cta" href="#daftar">Lihat daftar barang</a><span class="hero-note">Siapkan nama lengkap, nomor HP, dan asal instansi.</span></div></section>
+<section id="guide" class="guide" aria-label="Cara mengajukan peminjaman"><p><strong>Pilih barang</strong><span>Periksa ketersediaan dan biaya sewanya.</span></p><p><strong>Ajukan peminjaman</strong><span>Isi data peminjam dan tanggal yang dibutuhkan.</span></p><p><strong>Cek status pengajuan</strong><span>Gunakan kode peminjaman untuk melihat hasilnya.</span></p></section>
+<section id="daftar" aria-label="Perlengkapan dan peminjaman">
 <div id="toolbar"></div>
-<section id="content" aria-live="polite">Memuat katalog…</section>
+<div id="summary"></div><section id="content" tabindex="-1" aria-live="polite">Memuat daftar barang...</section></section>
 </main>
-<footer class="wrap">PinjamUKM &nbsp; · &nbsp; Universitas Bengkulu</footer>
-<dialog><button id="close" aria-label="Tutup">×</button><form></form></dialog>
+<footer class="wrap"><div><strong>UKM Robloxian</strong></div><span>Universitas Bengkulu</span></footer>
+<dialog aria-labelledby="dialog-title"><button id="close" type="button" aria-label="Tutup dialog">Tutup</button><form></form></dialog>
 <div role="status" id="toast" hidden></div>
 </body></html>

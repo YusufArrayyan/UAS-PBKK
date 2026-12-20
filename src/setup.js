@@ -10,9 +10,9 @@ function seed(db, accounts) {
       db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,?) ON CONFLICT(email) DO NOTHING')
         .run(name, email, hash(password), name === 'admin' ? 'admin' : 'anggota');
     }
-    db.exec(`INSERT INTO items(name,stock) VALUES
-      ('Proyektor',2),('Tripod',5),('Mikrofon',3),('Kamera',0)
-      ON CONFLICT(name) DO NOTHING`);
+    db.exec(`INSERT INTO items(name,stock,rental_fee) VALUES
+      ('Proyektor',2,50000),('Tripod',5,15000),('Mikrofon',3,20000),('Kamera',0,75000)
+      ON CONFLICT(name) DO UPDATE SET rental_fee=CASE WHEN items.rental_fee=0 THEN excluded.rental_fee ELSE items.rental_fee END`);
   });
 }
 

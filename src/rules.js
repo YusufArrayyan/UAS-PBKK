@@ -54,7 +54,7 @@ function validateLoan(db, body, except = 0, approval = false) {
   check(Number.isSafeInteger(item_id) && item_id > 0, 422, 'Pilih barang yang valid.');
   number(quantity);
   check(day(start_date) <= day(end_date), 422, 'Tanggal selesai mendahului tanggal mulai.');
-  check((approval ? end_date : start_date) >= today(), 422, 'Tanggal sudah lewat.');
+  if (!approval) check(start_date >= today(), 422, 'Tanggal sudah lewat.');
   const free = itemById(db, item_id).stock - peak(db, item_id, start_date, end_date, except);
   check(quantity <= free, 409, 'Stok tidak cukup. Tersedia ' + free + ' unit untuk rentang ini.');
   return [item_id, quantity, start_date, end_date];
