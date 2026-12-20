@@ -1,50 +1,49 @@
-# Rancangan backend dan bahan proposal Anggota 1
+# Rancangan Sistem Pencatatan Peminjaman Luar UKM
 
-**Muhammad Yusuf Arrayyan · G1A024009**
+**Muhammad Yusuf Arrayyan - G1A024009**
 
-## Masukan Lampiran A, baris 3 dan 4
+## Masalah dan asumsi
 
-Pengunjung dapat mencari barang di katalog. Anggota masuk untuk memeriksa sisa stok pada tanggal tertentu, mengajukan jumlah unit, memperbaiki atau membatalkan permintaan tertunda, serta melihat riwayat sendiri. Pengurus perlu mengelola barang, memeriksa semua permintaan, menyetujui atau menolak, lalu mencatat pengembalian. Server harus mencegah anggota mengakses fungsi pengurus dan menolak pemesanan melebihi stok.
+Peminjaman barang UKM kepada pihak luar dicatat melalui buku atau chat sehingga identitas peminjam, jadwal, stok, dan pengembalian mudah tidak sinkron. Pengguna sistem adalah pengurus/sekretariat UKM. Pihak luar tidak memiliki akun dan tidak mengajukan permintaan melalui aplikasi.
 
-| Pilihan | Cara kerja | Kelebihan | Risiko |
+## Alternatif desain
+
+| Pilihan | Cara kerja | Keunggulan | Risiko |
 |---|---|---|---|
-| A · Persetujuan manual penuh | Semua permintaan masuk antrean. Pengurus membandingkan jadwal satu per satu. | Mudah dibuat dan pengurus bebas mengatur prioritas. | Dua pengajuan dapat berebut unit terakhir. Anggota baru mendapat kepastian setelah diperiksa. |
-| B · Cek otomatis lalu persetujuan pengurus | Server memeriksa tanggal dan jumlah sebelum menyimpan. Pengurus tetap memutuskan kelayakan. | Anggota segera tahu kekurangan stok. Pengajuan bersamaan diperiksa bergiliran. | Pengajuan tertunda menahan stok sehingga pengurus perlu rutin membersihkan antrean. |
+| A. Pencatatan tanpa validasi | Admin mencatat barang dan tanggal tanpa menghitung bentrok. | Cepat dan mudah dibuat. | Satu barang dapat tercatat melebihi stok. |
+| B. Pencatatan dengan pemeriksaan stok | Admin mengisi identitas dan jadwal; server memeriksa stok pada rentang tanggal sebelum menyimpan. | Mencegah bentrok dan menghasilkan status peminjaman langsung. | Membutuhkan aturan tanggal dan transaksi atomik. |
 
-**Pilihan awal B.** Jika dua anggota meminta masing-masing dua proyektor pada hari yang sama dan stok hanya dua, satu pengajuan masuk antrean. Pemohon kedua langsung dapat memilih tanggal lain. Kelompok perlu mengonfirmasi kebijakan penahanan stok dengan pengurus saat wawancara.
+Pilihan awal adalah B. Peminjaman dicatat langsung sebagai aktif. Sistem menghitung peminjaman berstatus approved pada rentang tanggal, sehingga pengembalian melepas kapasitas untuk jadwal lain.
 
-Express dipilih karena routing dan middleware dapat memisahkan autentikasi dari aturan peminjaman, serta tim dapat memakai JavaScript di kedua sisi. SQLite cukup untuk demo satu UKM tanpa layanan database tambahan. Pada pembagian MVC, model dan aturan data berada di migrasi, db.js dan rules.js, controller HTTP berada di app.js dan auth.js, sedangkan view berada di direktori public. Controller mengembalikan JSON.
+## Arsitektur
 
-## Diagram arsitektur
+Express menangani HTTP, middleware autentikasi/otorisasi, controller, dan JSON. SQLite menyimpan user, borrower, item, loan, dan session. MVC setara:
 
-```mermaid
-flowchart LR
-    U[Anggota atau pengurus] --> V[Antarmuka web]
-    V -->|HTTP JSON dan cookie| A[Express]
-    A -->|Katalog publik| R
-    A -->|Akses privat| M[Middleware sesi dan peran]
-    M --> C[Controller barang dan pinjaman]
-    C --> R[Validasi dan hitung stok]
-    R --> D[(SQLite)]
-    C -->|Transaksi tulis| D
-    M -->|Sesi dan pengguna| D
-    C -->|JSON| V
-```
+- View: `public/`
+- Controller: `src/app.js` dan `src/auth.js`
+- Model/data dan aturan: `src/db.js`, `src/rules.js`, migrasi dan seeder
 
 ## ERD
 
 ```mermaid
 erDiagram
     USERS ||--o{ SESSIONS : memiliki
-    USERS ||--o{ LOANS : mengajukan
-    USERS o|--o{ LOANS : memutuskan
+    USERS ||--o{ LOANS : mencatat
+    BORROWERS ||--o{ LOANS : meminjam
     ITEMS ||--o{ LOANS : dipinjam
+
     USERS {
         int id PK
         text name
         text email UK
         text password_hash
         text role
+    }
+    BORROWERS {
+        int id PK
+        text name
+        text origin
+        text contact
     }
     ITEMS {
         int id PK
@@ -54,12 +53,12 @@ erDiagram
     LOANS {
         int id PK
         int user_id FK
+        int borrower_id FK
         int item_id FK
         int quantity
         text start_date
         text end_date
         text status
-        text created_at
         int handled_by FK
         text returned_at
     }
@@ -70,20 +69,20 @@ erDiagram
     }
 ```
 
-Satu pengajuan berisi satu jenis barang dengan satu atau lebih unit. handled_by menunjuk admin yang memutuskan permintaan. Waktu audit dicatat dalam UTC, tanggal pinjam mengikuti WIB. Tabel migrations hanya melacak berkas SQL yang sudah diterapkan.
+## Alur utama
 
-## Aturan dan contoh untuk demo
+1. Admin masuk.
+2. Admin memilih barang.
+3. Admin mengisi nama, asal, kontak, tanggal, dan jumlah peminjam luar.
+4. Server memvalidasi data dan mengecek stok pada rentang tanggal.
+5. Server menyimpan borrower dan loan berstatus aktif dalam satu transaksi.
+6. Dashboard menampilkan catatan dan status terlambat.
+7. Setelah barang kembali, admin mengubah status menjadi dikembalikan.
 
-1. Anggota mengirim jumlah bulat positif dan tanggal mulai hari ini atau sesudahnya. Tanggal akhir boleh sama dengan tanggal mulai. Identitas pemohon berasal dari sesi.
-2. Pengajuan pending dan approved menahan unit pada kedua tanggal batas. Ketika mengedit atau menyetujui, server mengecualikan pengajuan yang diperiksa. Transaksi BEGIN IMMEDIATE mencakup pemeriksaan dan penulisan untuk menghindari perebutan unit terakhir.
-3. Misalnya satu proyektor dipinjam Senin dan satu lagi Rabu. Dari dua unit, satu tetap tersedia untuk permintaan Senin–Rabu. Algoritma mengurutkan kejadian mulai dan akhir, kemudian mencari jumlah maksimum yang digunakan bersamaan. Biayanya O(n log n) untuk n jadwal terkait.
-4. Admin dapat mengubah pending menjadi approved atau rejected. Pengembalian hanya berlaku untuk approved sejak tanggal mulai. Rejected dan returned melepas reservasi. Pengurangan stok tidak boleh melanggar jadwal yang masih berlaku.
-5. Batas rancangan saat ini adalah ketersediaan berdasarkan jadwal. Barang yang terlambat kembali tidak otomatis memperpanjang reservasi. Pengurus perlu memeriksa kondisi fisik sebelum menyerahkan barang. Antarmuka menandai pinjaman approved yang melewati tanggal akhir sebagai terlambat.
+## Aturan stok
 
-## Bahan tanya jawab
-
-**Mengapa tidak cukup menyembunyikan tombol admin?** Permintaan HTTP bisa dikirim langsung. Middleware memeriksa peran dari database pada setiap permintaan. Saat membaca pinjaman, server juga memeriksa pemilik.
-
-**Mengapa stok katalog tidak dikurangi permanen saat disetujui?** Stok katalog menyatakan kapasitas fisik. Jumlah yang bisa dipinjam bergantung pada rentang tanggal. Mengurangi kapasitas permanen akan menghalangi pemesanan di tanggal lain.
-
-**Apa yang diperbaiki saat pengujian teknis?** ID yang digunakan ulang setelah pembatalan dapat membuat tindakan dari daftar lama mengenai pemohon lain. Migrasi kedua memakai AUTOINCREMENT. Tes regresi memastikan keputusan untuk ID yang dibatalkan menghasilkan 404 dan pengajuan baru tetap pending.
+- Peminjaman aktif dan terlambat menahan unit sampai dikembalikan.
+- Tanggal mulai dan akhir inklusif.
+- Pencatatan dapat dilakukan pada tanggal sebelumnya untuk rekonsiliasi catatan lama.
+- Dua transaksi pencatatan tidak boleh melebihi stok.
+- Pengembalian hanya dapat dilakukan pada atau sesudah tanggal mulai.

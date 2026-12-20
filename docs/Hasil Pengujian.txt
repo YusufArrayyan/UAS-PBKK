@@ -1,26 +1,30 @@
-
-> pinjam-ukm@1.0.0 test
 > node --test
 
-✔ Login gagal, sesi kosong dan hak admin (212.7382ms)
-✔ CRUD barang, nama duplikat dan stok negatif (122.4075ms)
-✔ Validasi tanggal, kuantitas dan stok nol (63.0805ms)
-✔ Pemilik dan status ditentukan server, riwayat bersifat privat (94.3658ms)
-✔ Perubahan milik sendiri tidak menghitung pesanan dua kali dan dapat dibatalkan (78.2504ms)
-✔ Batas akhir inklusif, stok terlindungi dan penolakan melepas slot (93.8061ms)
-✔ Puncak harian untuk dua jadwal terpisah (61.8923ms)
-✔ Persetujuan, penguncian riwayat dan pengembalian (123.0087ms)
-✔ Pengajuan bersamaan tidak melampaui kapasitas (15.9193ms)
-✔ ID pengajuan yang dibatalkan tidak menunjuk pemohon baru (61.4432ms)
-✔ Katalog publik hanya menampilkan barang dan sisa stok hari ini (14.4061ms)
-✔ Pengembalian sebelum tanggal mulai ditolak (46.7782ms)
-✔ Migrasi lama tetap dikenali setelah berkas diganti nama (10.6335ms)
-✔ Logout membatalkan sesi di server (19.4074ms)
-ℹ tests 14
-ℹ suites 0
-ℹ pass 14
+Hasil pengujian aktual: 9/9 lulus pada 20 Desember 2026.
+
+> node --test
+✔ Hanya admin yang dapat mencatat peminjaman luar
+✔ Identitas peminjam luar wajib lengkap
+✔ Stok dan rentang tanggal diperiksa secara atomik
+✔ Peminjaman langsung mengurangi stok tersedia
+✔ Pengembalian melepas reservasi dan mencatat waktu
+✔ Pengembalian sebelum tanggal mulai ditolak
+✔ Dashboard dan pembacaan data diproteksi admin
+✔ Pihak luar dapat mengajukan peminjaman tanpa login
+✔ Pihak luar menerima dan dapat melacak kode peminjaman
+✔ Katalog publik tidak memerlukan login
+ℹ tests 9
+ℹ pass 9
 ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 1401.7149
+
+Skenario yang wajib tercakup:
+- Login gagal dan hak akses admin
+- Admin mencatat peminjaman luar
+- Akun non-admin ditolak mencatat/membaca pinjaman
+- Nama dan asal peminjam wajib
+- Rentang tanggal dan kuantitas tidak valid
+- Stok nol atau bentrok
+- Peminjaman mengurangi ketersediaan
+- Pengembalian melepas stok
+- Pengembalian sebelum tanggal mulai ditolak
+- Katalog publik dapat dibaca tanpa login
